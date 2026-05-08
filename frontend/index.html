@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SCAM DETECTOR — ตรวจสอบก่อนโอน</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>" />
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════
+     NAVBAR
+════════════════════════════════════════════════ -->
+<nav class="navbar">
+  <div class="navbar-brand">
+    <div class="logo-icon">🛡️</div>
+    <span>SCAM DETECTOR</span>
+  </div>
+
+  <ul class="navbar-nav" id="navMenu">
+    <li><a href="#" data-page="search" class="active">🔍 ตรวจสอบ</a></li>
+    <li><a href="#" data-page="report">📤 รายงาน</a></li>
+    <li><a href="#" data-page="feed">📰 แจ้งเตือน</a></li>
+  </ul>
+
+  <div class="navbar-actions">
+    <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="เปลี่ยนธีม">🌙</button>
+    <div class="hamburger" onclick="toggleMobileMenu()">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════════
+     PAGE 1 — ตรวจสอบ (Search)
+════════════════════════════════════════════════ -->
+<div class="page active" id="page-search">
+  <div class="page-container">
+
+    <!-- Header -->
+    <div class="page-header">
+      <h1>🔍 ตรวจสอบข้อมูลการโกง</h1>
+      <p>ค้นหาด้วยชื่อ เบอร์โทร เลขบัญชี หรืออัพโหลด QR Code / สลิป</p>
+    </div>
+
+    <!-- Tab Bar -->
+    <div class="tab-bar">
+      <button class="tab-btn active" data-tab="text">
+        🔤 ค้นหาด้วยข้อความ
+      </button>
+      <button class="tab-btn" data-tab="image">
+        📷 QR Code / สลิป
+      </button>
+    </div>
+
+    <!-- Tab: ข้อความ -->
+    <div id="tab-text" class="tab-pane">
+      <div class="card">
+        <div style="margin-bottom:1rem">
+          <h3 style="margin-bottom:4px">ค้นหาโดยใส่ข้อมูลใดอย่างหนึ่ง</h3>
+          <p style="font-size:0.85rem">ชื่อ-นามสกุล / เบอร์โทรศัพท์ / เลขบัญชีธนาคาร</p>
+        </div>
+
+        <div class="search-wrap" style="border-radius:var(--radius-sm);overflow:hidden;margin-bottom:0.75rem">
+          <span class="search-icon">🔍</span>
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="เช่น 0812345678 หรือ 1234567890 หรือ ชื่อ..."
+            style="border-right:none;border-radius:var(--radius-sm) 0 0 var(--radius-sm)"
+          />
+          <button class="btn btn-primary" id="searchBtn" onclick="doTextSearch()">
+            <span>🔍</span> ตรวจสอบ
+          </button>
+        </div>
+
+        <div class="alert alert-info">
+          <span>ℹ️</span>
+          <span>ระบบจะค้นหาข้อมูลทั้งหมดที่ตรงกัน ในอนาคต AI จะช่วยสรุปและแสดงเปอร์เซ็นต์ความเสี่ยง</span>
+        </div>
+      </div>
+
+      <!-- Search Results -->
+      <div id="searchResults" class="mt-3"></div>
+    </div>
+
+    <!-- Tab: รูปภาพ -->
+    <div id="tab-image" class="tab-pane" style="display:none">
+      <div class="card">
+        <h3 style="margin-bottom:0.5rem">อัพโหลด QR Code หรือสลิปโอนเงิน</h3>
+        <p style="font-size:0.85rem;margin-bottom:1.25rem">ระบบจะวิเคราะห์และดึงข้อมูลจากภาพเพื่อเช็คในฐานข้อมูล</p>
+
+        <div class="upload-area" id="qrUploadArea">
+          <input type="file" id="qrFileInput" accept="image/*" />
+          <span class="upload-icon">📷</span>
+          <h3>ลากรูปมาวางที่นี่ หรือคลิกเพื่อเลือก</h3>
+          <p>รองรับ JPG, PNG, WEBP — ขนาดสูงสุด 10MB</p>
+        </div>
+
+        <img id="qrPreview" class="img-preview" alt="Preview" />
+
+        <div style="margin-top:1.25rem;display:flex;justify-content:flex-end">
+          <button class="btn btn-primary" id="imgSearchBtn" onclick="doImageSearch()">
+            <span>🔍</span> วิเคราะห์รูปภาพ
+          </button>
+        </div>
+      </div>
+
+      <div id="imgResults" class="mt-3"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     PAGE 2 — รายงาน (Report)
+════════════════════════════════════════════════ -->
+<div class="page" id="page-report">
+  <div class="page-container">
+
+    <div class="page-header">
+      <h1>📤 รายงานการโกง</h1>
+      <p>ข้อมูลทุกรายงานจะถูกตรวจสอบโดยทีมงานก่อนเพิ่มเข้าฐานข้อมูล</p>
+    </div>
+
+    <!-- Form Wrap -->
+    <div id="reportFormWrap">
+      <div class="alert alert-warning">
+        <span>⚠️</span>
+        <div>
+          <strong>โปรดทราบ:</strong> ข้อมูลที่ส่งมาจะถูกตรวจสอบโดยทีมงานก่อน
+          เพื่อป้องกันการใส่ร้ายป้ายสีผู้บริสุทธิ์ การส่งข้อมูลเท็จอาจมีความผิดทางกฎหมาย
+        </div>
+      </div>
+
+      <form id="reportForm">
+
+        <!-- ── ข้อมูลผู้รายงาน ── -->
+        <div class="card mb-2">
+          <h3 style="margin-bottom:1rem;color:var(--accent)">👤 ข้อมูลผู้รายงาน (ไม่เปิดเผยต่อสาธารณะ)</h3>
+
+          <div class="input-row">
+            <div class="input-group">
+              <label>ชื่อ-นามสกุลผู้รายงาน <span style="color:var(--text3)">(ไม่บังคับ)</span></label>
+              <input type="text" id="reporterName" placeholder="ชื่อของคุณ..." />
+            </div>
+            <div class="input-group">
+              <label>ช่องทางติดต่อ <span style="color:var(--text3)">(ไม่บังคับ)</span></label>
+              <input type="text" id="reporterContact" placeholder="เบอร์โทร หรือ อีเมล..." />
+            </div>
+          </div>
+        </div>
+
+        <!-- ── ข้อมูลผู้ต้องสงสัย ── -->
+        <div class="card mb-2">
+          <h3 style="margin-bottom:1rem;color:var(--danger)">🚨 ข้อมูลผู้ต้องสงสัย</h3>
+          <p style="font-size:0.84rem;margin-bottom:1rem">ระบุอย่างน้อยหนึ่งข้อมูล: ชื่อ / เบอร์โทร / เลขบัญชี</p>
+
+          <div class="input-row">
+            <div class="input-group">
+              <label>ชื่อ-นามสกุลผู้ต้องสงสัย</label>
+              <input type="text" id="suspectName" placeholder="ชื่อผู้ต้องสงสัย..." />
+            </div>
+            <div class="input-group">
+              <label>เบอร์โทรศัพท์</label>
+              <input type="tel" id="suspectPhone" placeholder="0XXXXXXXXX" />
+            </div>
+          </div>
+
+          <div class="input-row">
+            <div class="input-group">
+              <label>เลขบัญชีธนาคาร</label>
+              <input type="text" id="suspectAccount" placeholder="เลขบัญชี..." />
+            </div>
+            <div class="input-group">
+              <label>ธนาคาร</label>
+              <select id="suspectBank">
+                <option value="">-- เลือกธนาคาร --</option>
+                <option>กสิกรไทย (KBANK)</option>
+                <option>ไทยพาณิชย์ (SCB)</option>
+                <option>กรุงเทพ (BBL)</option>
+                <option>กรุงไทย (KTB)</option>
+                <option>กรุงศรีอยุธยา (BAY)</option>
+                <option>ทหารไทยธนชาต (TTB)</option>
+                <option>ออมสิน (GSB)</option>
+                <option>ธ.ก.ส. (BAAC)</option>
+                <option>พร้อมเพย์</option>
+                <option>อื่นๆ</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── รายละเอียดเหตุการณ์ ── -->
+        <div class="card mb-2">
+          <h3 style="margin-bottom:1rem;color:var(--warning)">📋 รายละเอียดเหตุการณ์</h3>
+
+          <div class="input-row">
+            <div class="input-group">
+              <label>ประเภทการโกง *</label>
+              <select id="scamType" required>
+                <option value="">-- เลือกประเภท --</option>
+                <option>ซื้อขายออนไลน์</option>
+                <option>Call Center</option>
+                <option>ลงทุนปลอม</option>
+                <option>Romance Scam</option>
+                <option>หน้าม้า / บัญชีม้า</option>
+                <option>QR Code ปลอม</option>
+                <option>สลิปปลอม</option>
+                <option>แอบอ้างหน่วยงาน</option>
+                <option>อื่นๆ</option>
+              </select>
+            </div>
+            <div class="input-group">
+              <label>วันที่เกิดเหตุ</label>
+              <input type="date" id="incidentDate" />
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label>อธิบายเหตุการณ์ *</label>
+            <textarea id="scamDetail" placeholder="อธิบายรายละเอียดว่าเกิดอะไรขึ้น มีการโกงอย่างไร..." required></textarea>
+          </div>
+
+          <div class="input-row">
+            <div class="input-group">
+              <label>มูลค่าความเสียหาย (บาท)</label>
+              <input type="number" id="amountLost" placeholder="จำนวนเงินที่เสียไป..." />
+            </div>
+            <div class="input-group" style="display:flex;align-items:center;padding-top:1.5rem">
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:0">
+                <input type="checkbox" id="hasPoliceReport" style="width:16px;height:16px" />
+                มีใบแจ้งความ / บันทึกประจำวัน
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── หลักฐาน ── -->
+        <div class="card mb-2">
+          <h3 style="margin-bottom:0.5rem;color:var(--success)">📎 หลักฐาน</h3>
+          <p style="font-size:0.84rem;margin-bottom:1.25rem">อัพโหลดภาพสลิป หน้าจอแชท หรือเอกสารที่เกี่ยวข้อง (จำเป็นสำหรับการตรวจสอบ)</p>
+
+          <div class="upload-area" id="evidenceUploadArea" style="padding:2rem">
+            <input type="file" id="evidenceFileInput" accept="image/*,.pdf" multiple />
+            <span class="upload-icon" style="font-size:2rem">📎</span>
+            <h3 style="font-size:0.95rem">คลิกหรือลากไฟล์มาวางที่นี่</h3>
+            <p>รูปภาพ หรือ PDF — เพิ่มได้หลายไฟล์</p>
+          </div>
+
+          <div id="evidenceList" style="margin-top:0.75rem"></div>
+        </div>
+
+        <!-- Submit -->
+        <button type="submit" class="btn btn-primary btn-lg btn-block" id="reportSubmitBtn">
+          📤 ส่งรายงาน
+        </button>
+
+        <p style="text-align:center;font-size:0.8rem;color:var(--text3);margin-top:0.75rem">
+          ข้อมูลของคุณจะถูกเก็บรักษาเป็นความลับและปฏิบัติตามนโยบาย PDPA
+        </p>
+      </form>
+    </div>
+
+    <!-- Success State -->
+    <div id="reportSuccess" style="display:none">
+      <div class="card" style="text-align:center;padding:3rem">
+        <div style="font-size:4rem;margin-bottom:1rem">✅</div>
+        <h2 style="margin-bottom:0.5rem">ส่งรายงานสำเร็จ!</h2>
+        <p style="margin-bottom:1.5rem">ขอบคุณที่ช่วยปกป้องสังคม<br>ทีมงานจะตรวจสอบข้อมูลและเพิ่มเข้าฐานข้อมูลหากถูกต้อง</p>
+        <div style="display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap">
+          <button class="btn btn-outline" onclick="resetReportForm()">📝 รายงานเพิ่มเติม</button>
+          <button class="btn btn-primary" onclick="navigateTo('search')">🔍 ไปหน้าตรวจสอบ</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     PAGE 3 — แจ้งเตือน (Feed)
+════════════════════════════════════════════════ -->
+<div class="page" id="page-feed">
+  <div class="page-container">
+
+    <div class="page-header">
+      <h1>📰 แจ้งเตือนล่าสุด</h1>
+      <p>ข้อมูลการโกงที่ผ่านการตรวจสอบล่าสุด — อัพเดทแบบ Real-time</p>
+    </div>
+
+    <div class="alert alert-info" style="margin-bottom:1.5rem">
+      <span>🔔</span>
+      <span>ข้อมูลทั้งหมดนี้ผ่านการตรวจสอบโดยทีมงานแล้ว หากพบข้อมูลนี้กับบุคคลที่คุณกำลังทำธุรกรรม <strong>โปรดระวัง!</strong></span>
+    </div>
+
+    <div id="feedContainer"></div>
+
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="main.js"></script>
+</body>
+</html>

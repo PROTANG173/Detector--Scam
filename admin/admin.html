@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SCAM DETECTOR — Admin Panel</title>
+  <link rel="stylesheet" href="admin.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚙️</text></svg>" />
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════
+     SIDEBAR
+════════════════════════════════════════════════ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="logo-icon">🛡️</div>
+    <div>
+      <div style="font-size:0.9rem">SCAM DETECTOR</div>
+      <div style="font-size:0.7rem;color:var(--text3);font-weight:400">Admin Panel</div>
+    </div>
+  </div>
+
+  <div class="sidebar-label">เมนูหลัก</div>
+  <nav class="sidebar-nav">
+    <a href="#" data-panel="dashboard">📊 แดชบอร์ด</a>
+    <a href="#" data-panel="pending">
+      ⏳ รายงานรอตรวจสอบ
+      <span class="badge" id="pendingBadge">3</span>
+    </a>
+    <a href="#" data-panel="verified">✅ ฐานข้อมูลที่ตรวจแล้ว</a>
+    <a href="#" data-panel="feed">📰 จัดการฟีด</a>
+  </nav>
+
+  <div class="sidebar-label">ลิงก์</div>
+  <nav class="sidebar-nav">
+    <a href="../frontend/index.html" target="_blank">🌐 เว็บหน้าบ้าน</a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <span>🔒 Admin Session</span>
+  </div>
+</aside>
+
+<!-- ═══════════════════════════════════════════════
+     MAIN CONTENT
+════════════════════════════════════════════════ -->
+<main class="admin-main">
+
+  <!-- Top Header -->
+  <header class="admin-header">
+    <div style="display:flex;align-items:center;gap:12px">
+      <button onclick="document.getElementById('sidebar').classList.toggle('open')"
+        style="display:none;background:none;border:none;cursor:pointer;font-size:1.3rem;color:var(--text2)"
+        id="hamburgerBtn">☰</button>
+      <h2 id="panelTitle">📊 แดชบอร์ด</h2>
+    </div>
+    <div class="header-actions">
+      <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="เปลี่ยนธีม">🌙</button>
+    </div>
+  </header>
+
+  <div class="admin-content">
+
+    <!-- ══════════════════════════════════════════
+         PANEL: Dashboard
+    ═══════════════════════════════════════════ -->
+    <div class="panel active" id="panel-dashboard">
+
+      <div class="stats-row">
+        <div class="stat-card" style="border-top:3px solid var(--warning)">
+          <div class="stat-label">รอตรวจสอบ</div>
+          <div class="stat-value" style="color:var(--warning)" id="statPending">—</div>
+          <div class="stat-sub">รายงานใหม่</div>
+        </div>
+        <div class="stat-card" style="border-top:3px solid var(--success)">
+          <div class="stat-label">อนุมัติแล้ว</div>
+          <div class="stat-value" style="color:var(--success)" id="statApproved">—</div>
+          <div class="stat-sub">รายการในฐานข้อมูล</div>
+        </div>
+        <div class="stat-card" style="border-top:3px solid var(--danger)">
+          <div class="stat-label">ปฏิเสธ</div>
+          <div class="stat-value" style="color:var(--danger)" id="statRejected">—</div>
+          <div class="stat-sub">ข้อมูลไม่ผ่าน</div>
+        </div>
+        <div class="stat-card" style="border-top:3px solid var(--accent)">
+          <div class="stat-label">ทั้งหมด</div>
+          <div class="stat-value" style="color:var(--accent)" id="statTotal">—</div>
+          <div class="stat-sub">รายงานสะสม</div>
+        </div>
+      </div>
+
+      <div class="alert alert-warning">
+        <span>⏳</span>
+        <div>
+          มีรายงานรอตรวจสอบ — <strong><span id="statPending2"></span> รายการ</strong>
+          <button class="btn btn-ghost btn-sm" onclick="switchPanel('pending')" style="margin-left:10px">ตรวจสอบเลย →</button>
+        </div>
+      </div>
+
+      <div style="background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:1.5rem;margin-bottom:1rem">
+        <h3 style="margin-bottom:1rem;font-size:0.95rem">📋 ขั้นตอนการตรวจสอบ</h3>
+        <div style="display:flex;flex-direction:column;gap:0.75rem">
+          <div style="display:flex;gap:12px;align-items:flex-start">
+            <div style="width:28px;height:28px;background:var(--warning-light);color:var(--warning);border-radius:99px;display:flex;align-items:center;justify-content:center;font-size:0.8rem;font-weight:700;flex-shrink:0">1</div>
+            <div><div style="font-weight:600;font-size:0.88rem">รับรายงานจากผู้ใช้</div><div style="font-size:0.82rem;color:var(--text3)">ข้อมูลจะถูกเก็บใน AppSheet ก่อน</div></div>
+          </div>
+          <div style="display:flex;gap:12px;align-items:flex-start">
+            <div style="width:28px;height:28px;background:var(--accent-light);color:var(--accent);border-radius:99px;display:flex;align-items:center;justify-content:center;font-size:0.8rem;font-weight:700;flex-shrink:0">2</div>
+            <div><div style="font-weight:600;font-size:0.88rem">Admin ตรวจสอบหลักฐาน</div><div style="font-size:0.82rem;color:var(--text3)">ตรวจสอบว่าข้อมูลถูกต้อง ไม่ใช่การใส่ร้าย</div></div>
+          </div>
+          <div style="display:flex;gap:12px;align-items:flex-start">
+            <div style="width:28px;height:28px;background:var(--success-light);color:var(--success);border-radius:99px;display:flex;align-items:center;justify-content:center;font-size:0.8rem;font-weight:700;flex-shrink:0">3</div>
+            <div><div style="font-weight:600;font-size:0.88rem">อนุมัติและเพิ่มฐานข้อมูล</div><div style="font-size:0.82rem;color:var(--text3)">ข้อมูลจะปรากฏในระบบค้นหาและฟีด</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="alert alert-info">
+        <span>🔗</span>
+        <span>เชื่อมต่อ AppSheet: ตั้งค่า <code>CONFIG.APPSHEET_APP_ID</code> และ <code>CONFIG.APPSHEET_API_KEY</code> ใน <strong>admin.js</strong> และ <strong>main.js</strong></span>
+      </div>
+
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         PANEL: Pending Reports
+    ═══════════════════════════════════════════ -->
+    <div class="panel" id="panel-pending">
+
+      <div class="filter-bar">
+        <input type="text" id="pendingSearch" placeholder="🔍 ค้นหาชื่อ / เบอร์ / ประเภท..." />
+        <button class="btn btn-outline btn-sm" onclick="renderPendingTable()">🔄 รีเฟรช</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>ชื่อผู้ต้องสงสัย</th>
+              <th>เบอร์โทร</th>
+              <th>ประเภท</th>
+              <th>ความเสียหาย</th>
+              <th>ใบแจ้งความ</th>
+              <th>สถานะ</th>
+              <th>จัดการ</th>
+            </tr>
+          </thead>
+          <tbody id="pendingTbody"></tbody>
+        </table>
+      </div>
+
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         PANEL: Verified Records
+    ═══════════════════════════════════════════ -->
+    <div class="panel" id="panel-verified">
+
+      <div class="filter-bar">
+        <input type="text" id="verifiedSearch" placeholder="🔍 ค้นหาในฐานข้อมูล..." />
+        <button class="btn btn-outline btn-sm" onclick="renderVerifiedTable()">🔄 รีเฟรช</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>ชื่อ</th>
+              <th>เบอร์โทร</th>
+              <th>เลขบัญชี</th>
+              <th>ธนาคาร</th>
+              <th>ประเภท</th>
+              <th>สถานะ</th>
+              <th>จัดการ</th>
+            </tr>
+          </thead>
+          <tbody id="verifiedTbody"></tbody>
+        </table>
+      </div>
+
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         PANEL: Feed Management
+    ═══════════════════════════════════════════ -->
+    <div class="panel" id="panel-feed">
+
+      <div class="alert alert-info" style="margin-bottom:1.25rem">
+        <span>📢</span>
+        <span>กำหนดว่าข้อมูลใดจะแสดงในหน้าแจ้งเตือนของผู้ใช้งาน เฉพาะรายการที่ "อนุมัติ" แล้วเท่านั้น</span>
+      </div>
+
+      <div id="feedAdminList"></div>
+
+    </div>
+
+  </div><!-- /.admin-content -->
+</main>
+
+<!-- ═══════════════════════════════════════════════
+     MODAL: Review / Edit
+════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="reviewModal" style="display:none">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modalTitle">ตรวจสอบรายงาน</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer" id="modalFooter"></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+  // Show hamburger on mobile
+  if (window.innerWidth <= 768) {
+    document.getElementById("hamburgerBtn").style.display = "block";
+  }
+</script>
+<script src="admin.js"></script>
+</body>
+</html>
